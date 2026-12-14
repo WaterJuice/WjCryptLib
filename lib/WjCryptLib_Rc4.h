@@ -18,7 +18,7 @@
 //  TYPES
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// Rc4Context - This must be initialised using Rc4Initialised. Do not modify the contents of this structure directly.
+// Rc4Context - This must be initialised using Rc4Initialise. Do not modify the contents of this structure directly.
 typedef struct
 {
     uint32_t     i;
@@ -33,8 +33,9 @@ typedef struct
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  Rc4Initialise
 //
-//  Initialises an RC4 cipher and discards the specified number of first bytes. KeySize must be in the range 1 to 256
-//  inclusive.
+//  Initialises an RC4 cipher and discards the specified number of first bytes. KeySize must be at least 1.
+//  RC4 only uses the first 256 bytes of a key. A longer key is accepted, but the rest of it is ignored, so keys that
+//  differ only after the first 256 bytes produce the same stream.
 //  Returns 0 if successful, or -1 if KeySize is 0.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 int
@@ -78,7 +79,7 @@ void
 //  Rc4XorWithKey
 //
 //  This function combines Rc4Initialise and Rc4Xor. This is suitable when encrypting/decrypting data in one go with a
-//  key that is not going to be reused.
+//  key that is not going to be reused. As with Rc4Initialise, only the first 256 bytes of the key are used.
 //  InBuffer and OutBuffer can point to the same location for inplace encrypting/decrypting.
 //  Returns 0 if successful, or -1 if KeySize is 0.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

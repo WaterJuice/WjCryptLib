@@ -14,7 +14,7 @@
 //  with the key. Once an AES context is initialised its contents are not changed by the encrypting and decrypting
 //  functions. A context only needs to be initialised once for any given key and the context may be used by the
 //  encrypt/decrypt functions in simultaneous threads.
-//  All operations are performed BYTE wise and this implementation works in both little and endian processors.
+//  All operations are performed BYTE wise and this implementation works on both little and big endian processors.
 //  There are no alignment requirements with the keys and data blocks.
 //
 //  This is free and unencumbered software released into the public domain - December 2017 waterjuice.org
@@ -67,9 +67,8 @@ int
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  AesEncrypt
 //
-//  Performs an AES encryption of one block (128 bits) with the AesContext initialised with one of the functions
-//  AesInitialise. Input and Output can point to same memory location, however it is more efficient to use
-//  AesEncryptInPlace in this situation.
+//  Performs an AES encryption of one block (128 bits) with an AesContext initialised by AesInitialise. Input and
+//  Output can point to same memory location, however it is more efficient to use AesEncryptInPlace in this situation.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void
     AesEncrypt
@@ -82,9 +81,8 @@ void
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  AesDecrypt
 //
-//  Performs an AES decryption of one block (128 bits) with the AesContext initialised with one of the functions
-//  AesInitialise. Input and Output can point to same memory location, however it is more efficient to use
-//  AesDecryptInPlace in this situation.
+//  Performs an AES decryption of one block (128 bits) with an AesContext initialised by AesInitialise. Input and
+//  Output can point to same memory location, however it is more efficient to use AesDecryptInPlace in this situation.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void
     AesDecrypt
@@ -97,8 +95,8 @@ void
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  AesEncryptInPlace
 //
-//  Performs an AES encryption of one block (128 bits) with the AesContext initialised with one of the functions
-//  AesInitialise. The encryption is performed in place.
+//  Performs an AES encryption of one block (128 bits) with an AesContext initialised by AesInitialise. The
+//  encryption is performed in place.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void
     AesEncryptInPlace
@@ -110,8 +108,8 @@ void
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  AesDecryptInPlace
 //
-//  Performs an AES decryption of one block (128 bits) with the AesContext initialised with one of the functions
-//  AesInitialise. The decryption is performed in place.
+//  Performs an AES decryption of one block (128 bits) with an AesContext initialised by AesInitialise. The
+//  decryption is performed in place.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void
     AesDecryptInPlace

@@ -145,5 +145,29 @@ bool
         }
     }
 
+    // Verify that an invalid KeySize is rejected before the key is read, as the key may be too short to read. If it was
+    // read then it will have been copied into the context.
+    {
+        static uint32_t const   invalidKeySizes [] = { 0, 1, 15, 17, 23, 25, 31, 33, 128, 192, 256 };
+        uint8_t const           key [AES_KEY_SIZE_256] = {0};
+        AesContext              untouched;
+
+        memset( &untouched, 0xAA, sizeof(untouched) );
+        for( i=0; i<sizeof(invalidKeySizes)/sizeof(invalidKeySizes[0]); i++ )
+        {
+            memset( &context, 0xAA, sizeof(context) );
+            if( -1 != AesInitialise( &context, key, invalidKeySizes[i] ) )
+            {
+                printf( "TestAes - AesInitialise did not reject KeySize=%u\n", invalidKeySizes[i] );
+                success = false;
+            }
+            if( 0 != memcmp( &context, &untouched, sizeof(context) ) )
+            {
+                printf( "TestAes - AesInitialise read the key before rejecting KeySize=%u\n", invalidKeySizes[i] );
+                success = false;
+            }
+        }
+    }
+
     return success;
 }

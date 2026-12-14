@@ -204,6 +204,12 @@ bool
     AesOfbContext   aesOfbContext;
     SHA1_HASH       calcSha1;
 
+    if( NULL == buffer )
+    {
+        printf( "Large test vector failed: out of memory\n" );
+        return false;
+    }
+
     // Encrypt in one go first.
     memset( buffer, 0, numBytesToGenerate );
     AesOfbXorWithKey( key, AES_KEY_SIZE_128, iv, buffer, buffer, numBytesToGenerate );
@@ -215,6 +221,7 @@ bool
     if( 0 != memcmp( &calcSha1, sha1Hash, SHA1_HASH_SIZE ) )
     {
         printf( "Large test vector failed\n" );
+        free( buffer );
         return false;
     }
 
@@ -234,6 +241,7 @@ bool
     }
 
     Sha1Finalise( &sha1Context, &calcSha1 );
+    free( buffer );
 
     if( 0 != memcmp( &calcSha1, sha1Hash, SHA1_HASH_SIZE ) )
     {

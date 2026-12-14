@@ -65,7 +65,7 @@ void
 //  Sha512Finalise
 //
 //  Performs the final calculation of the hash and returns the digest (64 byte buffer containing 512bit hash). After
-//  calling this, Sha512Initialised must be used to reuse the context.
+//  calling this, Sha512Initialise must be used to reuse the context.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void
     Sha512Finalise

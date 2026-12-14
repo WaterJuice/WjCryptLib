@@ -104,5 +104,32 @@ bool
         }
     }
 
+    // Verify that a key longer than 256 bytes is accepted, and produces the same stream as its first 256 bytes.
+    // Existing data may have been encrypted with such a key, so this must not change.
+    {
+        uint8_t         longKey [257];
+        uint8_t         longKeyOutput [16];
+
+        for( i=0; i<sizeof(longKey); i++ )
+        {
+            longKey[i] = (uint8_t)( i + 1 );
+        }
+
+        Rc4Initialise( &context, longKey, 256, 0 );
+        Rc4Output( &context, output, sizeof(output) );
+
+        if( 0 != Rc4Initialise( &context, longKey, sizeof(longKey), 0 ) )
+        {
+            printf( "TestRc4 - Rc4Initialise rejected a key longer than 256 bytes\n" );
+            success = false;
+        }
+        Rc4Output( &context, longKeyOutput, sizeof(longKeyOutput) );
+        if( 0 != memcmp( longKeyOutput, output, sizeof(output) ) )
+        {
+            printf( "TestRc4 - Key bytes after the first 256 changed the stream\n" );
+            success = false;
+        }
+    }
+
     return success;
 }

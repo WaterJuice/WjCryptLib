@@ -256,7 +256,7 @@ void
 //  Md5Finalise
 //
 //  Performs the final calculation of the hash and returns the digest (16 byte buffer containing 128bit hash). After
-//  calling this, Md5Initialised must be used to reuse the context.
+//  calling this, Md5Initialise must be used to reuse the context.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void
     Md5Finalise

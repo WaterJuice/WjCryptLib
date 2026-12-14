@@ -3,7 +3,7 @@
 //
 //  Implementation of AES CBC cipher.
 //
-//  Depends on: CryptoLib_Aes
+//  Depends on: WjCryptLib_Aes
 //
 //  AES CBC is a cipher using AES in Cipher Block Chaining mode. Encryption and decryption must be performed in
 //  multiples of the AES block size (128 bits).

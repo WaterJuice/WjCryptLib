@@ -3,7 +3,7 @@
 //
 //  Implementation of AES OFB stream cipher.
 //
-//  Depends on: CryptoLib_Aes
+//  Depends on: WjCryptLib_Aes
 //
 //  AES OFB is a stream cipher using the AES block cipher in output feedback mode.
 //  This implementation works on both little and big endian architectures.

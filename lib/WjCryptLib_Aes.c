@@ -9,11 +9,12 @@
 //      Paulo Barreto <paulo.barreto@terra.com.br>
 //
 //  AES is a block cipher that operates on 128 bit blocks. Encryption an Decryption routines use an AesContext which
-//  must be initialised with the key. An AesContext can be initialised with a 128, 192, or 256 bit key. Use the
-//  AesInitialise[n] functions to initialise the context with the key. Once an AES context is initialised its contents
-//  are not changed by the encrypting and decrypting functions. A context only needs to be initialised once for any
-//  given key and the context may be used by the encrypt/decrypt functions in simultaneous threads.
-//  All operations are performed BYTE wise and this implementation works in both little and endian processors.
+//  must be initialised with the key. An AesContext can be initialised with a 128, 192, or 256 bit key. Use
+//  AesInitialise with a KeySize of AES_KEY_SIZE_128, AES_KEY_SIZE_192 or AES_KEY_SIZE_256 to initialise the context
+//  with the key. Once an AES context is initialised its contents are not changed by the encrypting and decrypting
+//  functions. A context only needs to be initialised once for any given key and the context may be used by the
+//  encrypt/decrypt functions in simultaneous threads.
+//  All operations are performed BYTE wise and this implementation works on both little and big endian processors.
 //  There are no alignment requirements with the keys and data blocks.
 //
 //  This is free and unencumbered software released into the public domain - December 2017 waterjuice.org
@@ -714,6 +715,12 @@ int
     #define SETUP_MIX( Value ) \
         ( (Te4_3[BYTE(Value, 2)]) ^ (Te4_2[BYTE(Value, 1)]) ^ (Te4_1[BYTE(Value, 0)]) ^ (Te4_0[BYTE(Value, 3)]) )
 
+    // Check the size before touching the key, as the caller's buffer may be smaller than any valid key.
+    if( AES_KEY_SIZE_128 != KeySize && AES_KEY_SIZE_192 != KeySize && AES_KEY_SIZE_256 != KeySize )
+    {
+        return -1;
+    }
+
     Context->Nr = 10 + ((KeySize/8)-2)*2;
 
     // Setup the forward key
@@ -789,10 +796,6 @@ int
             rk += 8;
         }
     }
-    else
-    {
-        return -1;
-    }
 
     // Setup the inverse key now
     rk  = Context->dK;
@@ -831,8 +834,8 @@ int
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  AesEncrypt
 //
-//  Performs an AES encryption of one block (128 bits) with the AesContext initialised with one of the functions
-//  AesInitialise[n]. Input and Output can point to same memory location.
+//  Performs an AES encryption of one block (128 bits) with an AesContext initialised by AesInitialise. Input and
+//  Output can point to same memory location.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void
     AesEncrypt
@@ -903,9 +906,8 @@ void
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  AesDecrypt
 //
-//  Performs an AES decryption of one block (128 bits) with the AesContext initialised with one of the functions
-//  AesInitialise[n]. Input and Output can point to same memory location, however it is more efficient to use
-//  AesDecryptInPlace in this situation.
+//  Performs an AES decryption of one block (128 bits) with an AesContext initialised by AesInitialise. Input and
+//  Output can point to same memory location, however it is more efficient to use AesDecryptInPlace in this situation.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void
     AesDecrypt
@@ -980,8 +982,8 @@ void
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  AesEncryptInPlace
 //
-//  Performs an AES encryption of one block (128 bits) with the AesContext initialised with one of the functions
-//  AesInitialise[n]. The encryption is performed in place.
+//  Performs an AES encryption of one block (128 bits) with an AesContext initialised by AesInitialise. The
+//  encryption is performed in place.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void
     AesEncryptInPlace
@@ -996,8 +998,8 @@ void
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  AesDecryptInPlace
 //
-//  Performs an AES decryption of one block (128 bits) with the AesContext initialised with one of the functions
-//  AesInitialise[n]. The decryption is performed in place.
+//  Performs an AES decryption of one block (128 bits) with an AesContext initialised by AesInitialise. The
+//  decryption is performed in place.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void
     AesDecryptInPlace

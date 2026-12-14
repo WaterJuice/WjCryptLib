@@ -65,7 +65,7 @@ void
 //  Sha256Finalise
 //
 //  Performs the final calculation of the hash and returns the digest (32 byte buffer containing 256bit hash). After
-//  calling this, Sha256Initialised must be used to reuse the context.
+//  calling this, Sha256Initialise must be used to reuse the context.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void
     Sha256Finalise

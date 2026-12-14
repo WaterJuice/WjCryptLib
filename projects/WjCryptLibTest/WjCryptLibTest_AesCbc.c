@@ -195,7 +195,7 @@ bool
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  TestLargeVector
 //
-//  Tests AES OFB against a known large vector (of 1 million bytes). We check it against a known SHA-1 hash of
+//  Tests AES CBC against a known large vector (of 1 million bytes). We check it against a known SHA-1 hash of
 //  the output.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 static
@@ -225,6 +225,14 @@ bool
     uint32_t        offset;
     SHA1_HASH       initialInputSha1;
 
+    if( NULL == buffer || NULL == buffer2 )
+    {
+        printf( "Large test vector failed: out of memory\n" );
+        free( buffer );
+        free( buffer2 );
+        return false;
+    }
+
     // Encrypt in one go first.
     // Generate the Rc4 stream to encrypt
     memset( buffer, 0, numBytesToGenerate );
@@ -240,16 +248,22 @@ bool
     if( 0 != memcmp( &calcSha1, sha1Hash, SHA1_HASH_SIZE ) )
     {
         printf( "Large test vector failed (1)\n" );
+        free( buffer );
+        free( buffer2 );
         return false;
     }
 
-    // Now decrypt the buffer to verify it goes back to the original.
-    AesCbcDecryptWithKey( key, AES_KEY_SIZE_128, iv, buffer, buffer2, numBytesToGenerate );
+    // Now decrypt to verify it goes back to the original. Buffer still holds the original, so clear it first. Otherwise
+    // this would pass even if nothing was decrypted.
+    memset( buffer, 0, numBytesToGenerate );
+    AesCbcDecryptWithKey( key, AES_KEY_SIZE_128, iv, buffer2, buffer, numBytesToGenerate );
+    free( buffer2 );
     Sha1Calculate( buffer, numBytesToGenerate, &calcSha1 );
 
     if( 0 != memcmp( &calcSha1, &initialInputSha1, SHA1_HASH_SIZE ) )
     {
         printf( "Large test vector failed decrypting\n" );
+        free( buffer );
         return false;
     }
 
@@ -273,6 +287,7 @@ bool
     }
 
     Sha1Finalise( &sha1Context, &calcSha1 );
+    free( buffer );
 
     if( 0 != memcmp( &calcSha1, sha1Hash, SHA1_HASH_SIZE ) )
     {
@@ -359,7 +374,7 @@ bool
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//  TestAesOfb
+//  TestAesCbc
 //
 //  Test AES CBC algorithm
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

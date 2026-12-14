@@ -3,7 +3,7 @@
 //
 //  Implementation of AES CTR stream cipher.
 //
-//  Depends on: CryptoLib_Aes
+//  Depends on: WjCryptLib_Aes
 //
 //  AES CTR is a stream cipher using the AES block cipher in counter mode.
 //  This implementation works on both little and big endian architectures.

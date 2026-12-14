@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdbool.h>
 #include "WjCryptLib_AesCtr.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -40,9 +41,10 @@
 //  Reads a string as hex and places it in Data. *pDataSize on entry specifies maximum number of bytes that can be
 //  read, and on return is set to how many were read. This will be zero if it failed to read any.
 //  This function ignores any character that isn't a hex character.
+//  Returns false if there are more hex digits than fit in Data, or an odd number of them. Otherwise returns true.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 static
-void
+bool
     ReadHexData
     (
         char const*         HexString,          // [in]
@@ -62,6 +64,12 @@ void
             ||  ( HexString[i] >= 'A' && HexString[i] <= 'F' )
             ||  ( HexString[i] >= 'a' && HexString[i] <= 'f' ) )
         {
+            if( outputIndex == *pDataSize )
+            {
+                // No space for this digit.
+                return false;
+            }
+
             holdingBuffer[holdingBufferIndex] = HexString[i];
             holdingBufferIndex += 1;
 
@@ -71,17 +79,45 @@ void
                 sscanf( holdingBuffer, "%x", &hexToNumber );
                 Data[outputIndex] = (uint8_t) hexToNumber;
                 outputIndex += 1;
-                if( outputIndex == *pDataSize )
-                {
-                    // No more space so stop reading
-                    break;
-                }
                 holdingBufferIndex = 0;
             }
         }
     }
 
     *pDataSize = outputIndex;
+
+    // A digit still in the holding buffer means there was an odd number of them.
+    return 0 == holdingBufferIndex;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//  ReadNumber
+//
+//  Reads a string as a decimal number and places it in *pNumber. Returns false if the string is not entirely a number,
+//  or if the number is negative or does not fit in 32 bits.
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+static
+bool
+    ReadNumber
+    (
+        char const*         String,             // [in]
+        uint32_t*           pNumber             // [out]
+    )
+{
+    char*               end;
+    unsigned long long  number;
+
+    number = strtoull( String, &end, 10 );
+
+    // Look for a minus sign, as strtoull accepts one and returns a positive number anyway. If the number is too large
+    // for strtoull then it returns the largest possible value, which the last check rejects.
+    if( end == String || '\0' != *end || NULL != strchr( String, '-' ) || number > UINT32_MAX )
+    {
+        return false;
+    }
+
+    *pNumber = (uint32_t)number;
+    return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -118,21 +154,24 @@ int
         return 1;
     }
 
-    ReadHexData( ArgV[1], key, &keySize );
-    if( AES_KEY_SIZE_128 != keySize && AES_KEY_SIZE_192 != keySize && AES_KEY_SIZE_256 != keySize )
+    if( !ReadHexData( ArgV[1], key, &keySize )
+     || ( AES_KEY_SIZE_128 != keySize && AES_KEY_SIZE_192 != keySize && AES_KEY_SIZE_256 != keySize ) )
     {
         printf( "Invalid key size. Must be 128, 192, or 256 bits\n" );
         return 1;
     }
 
-    ReadHexData( ArgV[2], IV, &IVSize );
-    if( AES_CTR_IV_SIZE != IVSize )
+    if( !ReadHexData( ArgV[2], IV, &IVSize ) || AES_CTR_IV_SIZE != IVSize )
     {
         printf( "Invalid IV size. Must be 64 bits\n" );
         return 1;
     }
 
-    numBytes = atoi( ArgV[3] );
+    if( !ReadNumber( ArgV[3], &numBytes ) )
+    {
+        printf( "Invalid number of bytes. Must be a whole number from 0 to 4294967295\n" );
+        return 1;
+    }
 
     AesCtrInitialiseWithKey( &aesCtr, key, keySize, IV );
 

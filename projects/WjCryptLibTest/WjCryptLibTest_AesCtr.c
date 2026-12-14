@@ -191,7 +191,7 @@ bool
 {
 
 //dd if=/dev/zero iflag=count_bytes count=1000000 status=none | openssl enc -aes-128-ctr -K 00001111222233334444555566667777 -iv 88889999aaaabbbb | openssl sha1
-//(stdin)= 6227c0192b110133fadd6d229790bbdf13c068ab
+//(stdin)= e1635fa4f57c9854f618ec0c8f187f0434a2e172
 
     uint8_t const*  key = (uint8_t const*)"\x00\x00\x11\x11\x22\x22\x33\x33\x44\x44\x55\x55\x66\x66\x77\x77";
     uint8_t const*  iv = (uint8_t const*)"\x88\x88\x99\x99\xaa\xaa\xbb\xbb";
@@ -205,6 +205,12 @@ bool
     AesCtrContext   aesCtrContext;
     SHA1_HASH       calcSha1;
 
+    if( NULL == buffer )
+    {
+        printf( "Large test vector failed: out of memory\n" );
+        return false;
+    }
+
     // Encrypt in one go first.
     memset( buffer, 0, numBytesToGenerate );
     AesCtrXorWithKey( key, AES_KEY_SIZE_128, iv, buffer, buffer, numBytesToGenerate );
@@ -216,6 +222,7 @@ bool
     if( 0 != memcmp( &calcSha1, sha1Hash, SHA1_HASH_SIZE ) )
     {
         printf( "Large test vector failed\n" );
+        free( buffer );
         return false;
     }
 
@@ -235,6 +242,7 @@ bool
     }
 
     Sha1Finalise( &sha1Context, &calcSha1 );
+    free( buffer );
 
     if( 0 != memcmp( &calcSha1, sha1Hash, SHA1_HASH_SIZE ) )
     {

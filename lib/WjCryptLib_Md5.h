@@ -20,7 +20,7 @@
 //  TYPES
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// Md5Context - This must be initialised using Md5Initialised. Do not modify the contents of this structure directly.
+// Md5Context - This must be initialised using Md5Initialise. Do not modify the contents of this structure directly.
 typedef struct
 {
     uint32_t     lo;
@@ -73,7 +73,7 @@ void
 //  Md5Finalise
 //
 //  Performs the final calculation of the hash and returns the digest (16 byte buffer containing 128bit hash). After
-//  calling this, Md5Initialised must be used to reuse the context.
+//  calling this, Md5Initialise must be used to reuse the context.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void
     Md5Finalise

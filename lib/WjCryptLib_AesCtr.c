@@ -3,7 +3,7 @@
 //
 //  Implementation of AES CTR stream cipher.
 //
-//  Depends on: CryptoLib_Aes
+//  Depends on: WjCryptLib_Aes
 //
 //  AES CTR is a stream cipher using the AES block cipher in counter mode.
 //  This implementation works on both little and big endian architectures.
@@ -224,7 +224,8 @@ void
     #endif
     for( i=0; i<numIterations; i++ )
     {
-        uint32_t outputOffset = loopStartingOutputOffset + (AES_BLOCK_SIZE * i);
+        // Multiply as unsigned, because the offset can be larger than an int can hold.
+        uint32_t outputOffset = loopStartingOutputOffset + (AES_BLOCK_SIZE * (uint32_t)i);
         uint32_t amountLeft = Size - outputOffset;
         uint32_t chunkSize = MIN( amountLeft, AES_BLOCK_SIZE );
 

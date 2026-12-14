@@ -23,7 +23,7 @@
 //  TYPES
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// Sha1Context - This must be initialised using Sha1Initialised. Do not modify the contents of this structure directly.
+// Sha1Context - This must be initialised using Sha1Initialise. Do not modify the contents of this structure directly.
 typedef struct
 {
     uint32_t        State[5];
@@ -71,7 +71,7 @@ void
 //  Sha1Finalise
 //
 //  Performs the final calculation of the hash and returns the digest (20 byte buffer containing 160bit hash). After
-//  calling this, Sha1Initialised must be used to reuse the context.
+//  calling this, Sha1Initialise must be used to reuse the context.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void
     Sha1Finalise

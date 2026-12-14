@@ -38,9 +38,10 @@
 //  Reads a string as hex and places it in Data. *pDataSize on entry specifies maximum number of bytes that can be
 //  read, and on return is set to how many were read. This will be zero if it failed to read any.
 //  This function ignores any character that isn't a hex character.
+//  Returns false if there are more hex digits than fit in Data, or an odd number of them. Otherwise returns true.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 static
-void
+bool
     ReadHexData
     (
         char const*         HexString,
@@ -60,6 +61,12 @@ void
             ||  ( HexString[i] >= 'A' && HexString[i] <= 'F' )
             ||  ( HexString[i] >= 'a' && HexString[i] <= 'f' ) )
         {
+            if( outputIndex == *pDataSize )
+            {
+                // No space for this digit.
+                return false;
+            }
+
             holdingBuffer[holdingBufferIndex] = HexString[i];
             holdingBufferIndex += 1;
 
@@ -69,17 +76,15 @@ void
                 sscanf( holdingBuffer, "%x", &hexToNumber );
                 Data[outputIndex] = (uint8_t) hexToNumber;
                 outputIndex += 1;
-                if( outputIndex == *pDataSize )
-                {
-                    // No more space so stop reading
-                    break;
-                }
                 holdingBufferIndex = 0;
             }
         }
     }
 
     *pDataSize = outputIndex;
+
+    // A digit still in the holding buffer means there was an odd number of them.
+    return 0 == holdingBufferIndex;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -133,9 +138,20 @@ int
                 exit( 1 );
             }
 
-            ReadHexData( ArgV[i], bufferPtr, bufferSizePtr );
+            if( !ReadHexData( ArgV[i], bufferPtr, bufferSizePtr ) )
+            {
+                if( 0 == paramIndex ) { printf( "Invalid key size, must be 128, 192, or 256 bits\n" ); }
+                else                  { printf( "Invalid block size, must be 128 bits\n" ); }
+                exit( 1 );
+            }
             paramIndex += 1;
         }
+    }
+
+    if( 2 != paramIndex )
+    {
+        printf( "Invalid syntax\n" );
+        exit( 1 );
     }
 
     if( 128/8 != blockSize )

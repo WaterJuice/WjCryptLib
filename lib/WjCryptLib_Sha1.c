@@ -195,12 +195,15 @@ void
     }
 
     Context->Count[1] += (BufferSize >> 29);
-    if( (j + BufferSize) > 63 )
+
+    // The comparisons here subtract rather than add, as j + BufferSize and i + 63 can overflow when BufferSize is close
+    // to 4GiB.
+    if( BufferSize > 63 - j )
     {
         i = 64 - j;
         memcpy( &Context->Buffer[j], Buffer, i );
         TransformFunction(Context->State, Context->Buffer);
-        for( ; i + 63 < BufferSize; i += 64 )
+        for( ; BufferSize - i > 63; i += 64 )
         {
             TransformFunction(Context->State, (uint8_t*)Buffer + i);
         }
@@ -218,7 +221,7 @@ void
 //  Sha1Finalise
 //
 //  Performs the final calculation of the hash and returns the digest (20 byte buffer containing 160bit hash). After
-//  calling this, Sha1Initialised must be used to reuse the context.
+//  calling this, Sha1Initialise must be used to reuse the context.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void
     Sha1Finalise
