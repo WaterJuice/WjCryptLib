@@ -907,7 +907,7 @@ void
 //  AesDecrypt
 //
 //  Performs an AES decryption of one block (128 bits) with an AesContext initialised by AesInitialise. Input and
-//  Output can point to same memory location, however it is more efficient to use AesDecryptInPlace in this situation.
+//  Output can point to same memory location.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void
     AesDecrypt

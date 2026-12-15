@@ -71,12 +71,12 @@ typedef union
 #define R3(v,w,x,y,z,i)  z += (((w|x)&y)|(w&x)) + blk(i) + 0x8F1BBCDC + rol(v,5); w=rol(w,30);
 #define R4(v,w,x,y,z,i)  z += (w^x^y)           + blk(i) + 0xCA62C1D6 + rol(v,5); w=rol(w,30);
 
-// Loads the 128 bits from ByteArray into WordArray, treating ByteArray as big endian data
+// Loads the 512 bits from ByteArray into WordArray, treating ByteArray as big endian data
 #ifdef USE_LITTLE_ENDIAN_SHORTCUT
-    #define Load128BitsAsWords( WordArray, ByteArray )  \
+    #define Load512BitsAsWords( WordArray, ByteArray )  \
         memcpy( WordArray, ByteArray, 64 )
 #else
-    #define Load128BitsAsWords( WordArray, ByteArray )      \
+    #define Load512BitsAsWords( WordArray, ByteArray )      \
     {                                                       \
         uint32_t i;                                         \
         for( i=0; i<16; i++ )                               \
@@ -107,7 +107,7 @@ void
     CHAR64LONG16        workspace;
     CHAR64LONG16*       block = &workspace;
 
-    Load128BitsAsWords( block->l, buffer );
+    Load512BitsAsWords( block->l, buffer );
 
     // Copy context->state[] to working vars
     a = state[0];
@@ -188,6 +188,12 @@ void
     uint32_t    i;
     uint32_t    j;
 
+    // Empty data changes nothing. Return now, as Buffer may be NULL and must not be passed to memcpy then.
+    if( 0 == BufferSize )
+    {
+        return;
+    }
+
     j = (Context->Count[0] >> 3) & 63;
     if( (Context->Count[0] += BufferSize << 3) < (BufferSize << 3) )
     {
@@ -244,7 +250,7 @@ void
         Sha1Update( Context, (uint8_t*)"\0", 1 );
     }
 
-    Sha1Update( Context, finalcount, 8 );  // Should cause a Sha1TransformFunction()
+    Sha1Update( Context, finalcount, 8 );  // Should cause a TransformFunction()
     for( i=0; i<SHA1_HASH_SIZE; i++ )
     {
         Digest->bytes[i] = (uint8_t)((Context->State[i>>2] >> ((3-(i & 3)) * 8) ) & 255);

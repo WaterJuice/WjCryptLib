@@ -1,6 +1,6 @@
 # top level build directories #
 /Bin*/
-/Build*/
+/[Bb]uild*/
 /Out*/
 Intermediates/
 Products/

@@ -39,7 +39,7 @@ prefer an AES mode over RC4.
 The canonical build setup is [`CMakeLists.txt`](CMakeLists.txt). CMake
 generates build files for any system — Visual Studio projects on
 Windows, Unix Makefiles or Ninja on Linux/macOS, Xcode, and so on.
-Install CMake from <https://cmake.org/download/>.
+Install CMake 3.17 or later from <https://cmake.org/download/>.
 
 ```sh
 cmake -S . -B build
@@ -63,7 +63,9 @@ In the [`projects/`](projects/) directory there are several programs
 that compile to command-line executables:
 
 * `WjCryptLibTest` — Verifies every algorithm against known test
-  vectors. Useful when porting to a new platform.
+  vectors. Useful when porting to a new platform. Run it with `--large`
+  to also hash 4 GiB in one call, which needs 4 GiB of memory and can
+  take a minute.
 * `Md5String`, `Sha1String`, `Sha256String`, `Sha512String` — Compute a
   hash of a string given on the command line.
 * `Rc4Output` — Output an RC4 stream as hex.

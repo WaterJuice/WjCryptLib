@@ -29,16 +29,31 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  main
 //
-//  Program entry point
+//  Program entry point. With --large it also runs the tests that need 4 GiB of memory.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 int
     main
     (
-        void
+        int             ArgC,
+        char**          ArgV
     )
 {
     bool    success;
     bool    allSuccess = true;
+    bool    largeTests = false;
+
+    if( 2 == ArgC && 0 == strcmp( ArgV[1], "--large" ) )
+    {
+        largeTests = true;
+    }
+    else if( ArgC > 1 )
+    {
+        printf(
+            "Syntax\n"
+            "   WjCryptLibTest [--large]\n"
+            "     --large - Also run the tests that need 4 GiB of memory, which can take a minute\n" );
+        return 1;
+    }
 
     printf(
         "WjCryptLibTest\n"
@@ -67,6 +82,13 @@ int
     success = TestAesOfb( );
     if( !success ) { allSuccess = false; }
     printf( "Test AES OFB - %s\n", success?"Pass":"Fail" );
+
+    if( largeTests )
+    {
+        success = TestSha1Large( );
+        if( !success ) { allSuccess = false; }
+        printf( "Test SHA1 4G - %s\n", success?"Pass":"Fail" );
+    }
 
     printf( "\n" );
     if( allSuccess )

@@ -126,6 +126,7 @@ void
 //  This function combines AesCtrInitialiseWithKey and AesCtrXor. This is suitable when encrypting/decypting data in
 //  one go with a key that is not going to be reused.
 //  This will used the provided Key and IV and generate a stream that is XORed over Buffer.
+//  InBuffer and OutBuffer can point to the same location for inplace encrypting/decrypting
 //  Returns 0 if successful, or -1 if invalid KeySize provided
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 int

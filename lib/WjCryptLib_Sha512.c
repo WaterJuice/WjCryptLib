@@ -110,7 +110,7 @@ void
         S[i] = Context->state[i];
     }
 
-    // Copy the state into 1024-bits into W[0..15]
+    // Copy the 1024-bit block into W[0..15]
     for( i=0; i<16; i++ )
     {
         LOAD64H(W[i], Buffer + (8*i));

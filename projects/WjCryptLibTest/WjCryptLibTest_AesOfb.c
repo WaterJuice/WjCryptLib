@@ -255,8 +255,7 @@ bool
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  TestStreamConsistency
 //
-//  Tests that an AES OFB stream is consistent regardless of the chunk sizes of the requests and/or stream
-//  repositioning.
+//  Tests that an AES OFB stream is consistent regardless of the chunk sizes of the requests.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 static
 bool
@@ -300,6 +299,8 @@ bool
         {
             uint32_t thisChunkSize = MIN( chunkSize, amountLeft );
 
+            // A request for no bytes, with no buffer, must not move the stream.
+            AesOfbOutput( &context, NULL, 0 );
             AesOfbOutput( &context, newStream+offset, thisChunkSize );
 
             offset += thisChunkSize;
@@ -316,6 +317,44 @@ bool
     }
 
     #undef STREAMSIZE
+
+    return success;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//  TestInvalidKeySize
+//
+//  Verifies that the functions that take a key pass on the -1 that AesInitialise returns for an invalid KeySize.
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+static
+bool
+    TestInvalidKeySize
+    (
+        void
+    )
+{
+    static uint32_t const   invalidKeySizes [] = { 0, 15, 128 };
+    uint8_t const           iv [AES_OFB_IV_SIZE] = {0};
+    uint8_t                 buffer [AES_BLOCK_SIZE] = {0};
+    AesOfbContext           context;
+    uint32_t                i;
+    bool                    success = true;
+
+    // The key is NULL, as these sizes are rejected before it is read. The buffer size is valid, so the -1 can only
+    // come from the key size.
+    for( i=0; i<sizeof(invalidKeySizes)/sizeof(invalidKeySizes[0]); i++ )
+    {
+        if( -1 != AesOfbInitialiseWithKey( &context, NULL, invalidKeySizes[i], iv ) )
+        {
+            printf( "TestAesOfb - AesOfbInitialiseWithKey did not reject KeySize=%u\n", invalidKeySizes[i] );
+            success = false;
+        }
+        if( -1 != AesOfbXorWithKey( NULL, invalidKeySizes[i], iv, buffer, buffer, sizeof(buffer) ) )
+        {
+            printf( "TestAesOfb - AesOfbXorWithKey did not reject KeySize=%u\n", invalidKeySizes[i] );
+            success = false;
+        }
+    }
 
     return success;
 }
@@ -345,6 +384,9 @@ bool
     if( !success ) { totalSuccess = false; }
 
     success = TestStreamConsistency( );
+    if( !success ) { totalSuccess = false; }
+
+    success = TestInvalidKeySize( );
     if( !success ) { totalSuccess = false; }
 
     return totalSuccess;

@@ -370,6 +370,49 @@ bool
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//  TestInvalidKeySize
+//
+//  Verifies that the functions that take a key pass on the -1 that AesInitialise returns for an invalid KeySize.
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+static
+bool
+    TestInvalidKeySize
+    (
+        void
+    )
+{
+    static uint32_t const   invalidKeySizes [] = { 0, 15, 128 };
+    uint8_t const           iv [AES_CBC_IV_SIZE] = {0};
+    uint8_t                 buffer [AES_BLOCK_SIZE] = {0};
+    AesCbcContext           context;
+    uint32_t                i;
+    bool                    success = true;
+
+    // The key is NULL, as these sizes are rejected before it is read. The buffer size is valid, so the -1 can only
+    // come from the key size.
+    for( i=0; i<sizeof(invalidKeySizes)/sizeof(invalidKeySizes[0]); i++ )
+    {
+        if( -1 != AesCbcInitialiseWithKey( &context, NULL, invalidKeySizes[i], iv ) )
+        {
+            printf( "TestAesCbc - AesCbcInitialiseWithKey did not reject KeySize=%u\n", invalidKeySizes[i] );
+            success = false;
+        }
+        if( -1 != AesCbcEncryptWithKey( NULL, invalidKeySizes[i], iv, buffer, buffer, sizeof(buffer) ) )
+        {
+            printf( "TestAesCbc - AesCbcEncryptWithKey did not reject KeySize=%u\n", invalidKeySizes[i] );
+            success = false;
+        }
+        if( -1 != AesCbcDecryptWithKey( NULL, invalidKeySizes[i], iv, buffer, buffer, sizeof(buffer) ) )
+        {
+            printf( "TestAesCbc - AesCbcDecryptWithKey did not reject KeySize=%u\n", invalidKeySizes[i] );
+            success = false;
+        }
+    }
+
+    return success;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  PUBLIC FUNCTIONS
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -394,6 +437,9 @@ bool
     if( !success ) { totalSuccess = false; }
 
     success = TestLargeVector( );
+    if( !success ) { totalSuccess = false; }
+
+    success = TestInvalidKeySize( );
     if( !success ) { totalSuccess = false; }
 
     return totalSuccess;

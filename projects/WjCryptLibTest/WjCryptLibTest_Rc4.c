@@ -105,14 +105,15 @@ bool
     }
 
     // Verify that a key longer than 256 bytes is accepted, and produces the same stream as its first 256 bytes.
-    // Existing data may have been encrypted with such a key, so this must not change.
+    // Existing data may have been encrypted with such a key, so this must not change. Byte 256 of the key differs from
+    // byte 0, so code that wraps a long key round onto its first bytes fails this test.
     {
         uint8_t         longKey [257];
         uint8_t         longKeyOutput [16];
 
         for( i=0; i<sizeof(longKey); i++ )
         {
-            longKey[i] = (uint8_t)( i + 1 );
+            longKey[i] = (uint8_t)( i / 2 );
         }
 
         Rc4Initialise( &context, longKey, 256, 0 );

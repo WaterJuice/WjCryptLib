@@ -218,6 +218,12 @@ void
     uint32_t    used;
     uint32_t    free;
 
+    // Empty data changes nothing. Return now, as Buffer may be NULL and must not be passed to memcpy then.
+    if( 0 == BufferSize )
+    {
+        return;
+    }
+
     saved_lo = Context->lo;
     if( (Context->lo = (saved_lo + BufferSize) & 0x1fffffff) < saved_lo )
     {

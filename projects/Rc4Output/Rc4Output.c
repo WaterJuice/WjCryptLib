@@ -38,8 +38,8 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  ReadNumber
 //
-//  Reads a string as a decimal number and places it in *pNumber. Returns false if the string is not entirely a number,
-//  or if the number is negative or does not fit in 32 bits.
+//  Reads a string as a decimal number and places it in *pNumber. Leading whitespace is skipped. Returns false if the
+//  rest of the string is not entirely a number, or if the number is negative or does not fit in 32 bits.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 static
 bool

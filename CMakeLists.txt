@@ -1,6 +1,7 @@
-cmake_minimum_required(VERSION 3.6.0)
+# 3.17 is needed by the Makefile: cmake -S/-B arrived in 3.13 and cmake -E rm in 3.17.
+cmake_minimum_required(VERSION 3.17)
 
-project( WjCryptLib )
+project( WjCryptLib LANGUAGES C )
 
 enable_testing()
 

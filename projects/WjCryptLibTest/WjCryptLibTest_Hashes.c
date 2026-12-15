@@ -24,13 +24,13 @@
 #include "WjCryptLib_Sha1.h"
 #include "WjCryptLib_Sha256.h"
 #include "WjCryptLib_Sha512.h"
-#include "WjCryptLibTest_Aes.h"
+#include "WjCryptLibTest_Hashes.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  TYPES
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define MAX_PLAINTEXT_SIZE      100
+#define MAX_PLAINTEXT_SIZE      128
 
 typedef struct
 {
@@ -168,6 +168,18 @@ static TestVector gTestVectors [] =
           0x23,0x54,0xe0,0x93,0xd7,0x6f,0x30,0x48,0xb4,0x56,0x76,0x43,0x46,0x90,0x0c,0xb1,
           0x30,0xd2,0xa4,0xfd,0x5d,0xd1,0x6a,0xbb,0x5e,0x30,0xbc,0xb8,0x50,0xde,0xe8,0x43}},  // sha512
     },
+    {
+        "This 127 byte message is one byte short of two 64 byte blocks and of a 128 byte block, so its final block "
+        "is as full as can be.", 0,
+        {{0xea,0xa4,0x8f,0x72,0x76,0x41,0x4d,0x73,0xf6,0x81,0xad,0xe0,0x70,0xc3,0x29,0x56}},  // md5
+        {{0xdc,0x34,0x54,0x89,0x4e,0x5e,0xf7,0x55,0x51,0x5b,0x51,0xf7,0x4e,0xfa,0x4b,0x1e,0x3d,0x77,0x07,0x25}},  // sha1
+        {{0xb8,0x17,0xbb,0x6c,0x0d,0x2d,0xc7,0x3f,0x3a,0xcb,0xa8,0x8f,0x3b,0x13,0xf4,0xe3,
+          0x29,0x48,0x2e,0x41,0x96,0xb9,0x85,0x2e,0xfd,0xfa,0x6c,0x44,0x63,0x9b,0x58,0x6b}},  // sha256
+        {{0x03,0x11,0x6d,0xfc,0xd2,0x38,0x51,0x40,0x5a,0x6e,0x23,0x66,0x3b,0x9f,0xe8,0xa2,
+          0x3c,0x6f,0x15,0x92,0x11,0x88,0x17,0x9d,0x41,0x31,0x05,0xd4,0x9b,0x09,0x6b,0xe8,
+          0x32,0xd7,0xe2,0x42,0xdb,0x3a,0x34,0xf5,0xf1,0xaa,0x74,0x75,0x0e,0xfa,0x6b,0xf7,
+          0xd5,0x16,0xfc,0xeb,0xa6,0x36,0x0a,0x55,0x3e,0xf1,0x09,0x92,0xd2,0xfc,0xf8,0xc4}},  // sha512
+    },
 
 };
 #define NUM_TEST_VECTORS ( sizeof(gTestVectors) / sizeof(gTestVectors[0]) )
@@ -248,6 +260,14 @@ bool
         }
     }
 
+    // Check that empty data given as NULL hashes the same as the empty string in gTestVectors[0].
+    Md5Calculate( NULL, 0, &hash );
+    if( 0 != memcmp( &hash, &gTestVectors[0].Md5Hash, sizeof(hash) ) )
+    {
+        printf( "TestMd5 - Empty data given as NULL failed\n" );
+        success = false;
+    }
+
     return success;
 }
 
@@ -321,6 +341,14 @@ bool
             printf( "TestSha1 - Test vector %u failed [Calculate]\n", i );
             success = false;
         }
+    }
+
+    // Check that empty data given as NULL hashes the same as the empty string in gTestVectors[0].
+    Sha1Calculate( NULL, 0, &hash );
+    if( 0 != memcmp( &hash, &gTestVectors[0].Sha1Hash, sizeof(hash) ) )
+    {
+        printf( "TestSha1 - Empty data given as NULL failed\n" );
+        success = false;
     }
 
     return success;
@@ -398,6 +426,14 @@ bool
         }
     }
 
+    // Check that empty data given as NULL hashes the same as the empty string in gTestVectors[0].
+    Sha256Calculate( NULL, 0, &hash );
+    if( 0 != memcmp( &hash, &gTestVectors[0].Sha256Hash, sizeof(hash) ) )
+    {
+        printf( "TestSha256 - Empty data given as NULL failed\n" );
+        success = false;
+    }
+
     return success;
 }
 
@@ -473,6 +509,14 @@ bool
         }
     }
 
+    // Check that empty data given as NULL hashes the same as the empty string in gTestVectors[0].
+    Sha512Calculate( NULL, 0, &hash );
+    if( 0 != memcmp( &hash, &gTestVectors[0].Sha512Hash, sizeof(hash) ) )
+    {
+        printf( "TestSha512 - Empty data given as NULL failed\n" );
+        success = false;
+    }
+
     return success;
 }
 
@@ -511,4 +555,47 @@ bool
     printf( "Test SHA512  - %s\n", success?"Pass":"Fail" );
 
     return allSuccess;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//  TestSha1Large
+//
+//  Tests SHA1 with the largest request Sha1Update accepts, made while part of a block is waiting. Before version 3.1.0
+//  this wrote past the end of the context. It needs 4 GiB of memory and can take a minute, so WjCryptLibTest only runs
+//  it when given --large.
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+bool
+    TestSha1Large
+    (
+        void
+    )
+{
+    // SHA1 of 4294967305 zero bytes (10 + UINT32_MAX), from Python's hashlib and checked with shasum.
+    SHA1_HASH const     expectedHash =
+        {{0xe1,0x63,0x66,0x41,0x9d,0x4d,0xf1,0xdd,0xfb,0xd1,0x40,0xb7,0xce,0xbc,0x47,0x29,0xa4,0x1f,0x3c,0xd6}};
+    uint8_t*            buffer;
+    Sha1Context         context;
+    SHA1_HASH           hash;
+
+    buffer = calloc( 1, UINT32_MAX );
+    if( NULL == buffer )
+    {
+        printf( "TestSha1Large - Could not allocate 4 GiB\n" );
+        return false;
+    }
+
+    // Leave 10 bytes waiting in the context, then add UINT32_MAX more in one call.
+    Sha1Initialise( &context );
+    Sha1Update( &context, buffer, 10 );
+    Sha1Update( &context, buffer, UINT32_MAX );
+    Sha1Finalise( &context, &hash );
+    free( buffer );
+
+    if( 0 != memcmp( &hash, &expectedHash, sizeof(hash) ) )
+    {
+        printf( "TestSha1Large - Hash of 4 GiB in one call failed\n" );
+        return false;
+    }
+
+    return true;
 }

@@ -61,7 +61,7 @@ void
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//  XorBuffer
+//  XorBuffers
 //
 //  Takes two Source buffers and XORs them together and puts the result in DestinationBuffer
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -265,6 +265,12 @@ void
         uint32_t            Size                    // [in]
     )
 {
+    // Return now if no bytes are wanted, as Buffer may be NULL and must not be passed to memset then.
+    if( 0 == Size )
+    {
+        return;
+    }
+
     memset( Buffer, 0, Size );
     AesCtrXor( Context, Buffer, Buffer, Size );
 }

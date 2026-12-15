@@ -40,7 +40,7 @@
 //
 //  Reads a string as hex and places it in Data. *pDataSize on entry specifies maximum number of bytes that can be
 //  read, and on return is set to how many were read. This will be zero if it failed to read any.
-//  This function ignores any character that isn't a hex character.
+//  This function ignores 0x prefixes and any character that isn't a hex character.
 //  Returns false if there are more hex digits than fit in Data, or an odd number of them. Otherwise returns true.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 static
@@ -60,6 +60,14 @@ bool
 
     for( i=0; i<strlen(HexString); i++ )
     {
+        if(     0 == holdingBufferIndex
+            &&  '0' == HexString[i]
+            &&  ( 'x' == HexString[i+1] || 'X' == HexString[i+1] ) )
+        {
+            // This 0 starts a 0x prefix rather than a byte, so skip it. The x is skipped as it isn't a hex character.
+            continue;
+        }
+
         if(     ( HexString[i] >= '0' && HexString[i] <= '9' )
             ||  ( HexString[i] >= 'A' && HexString[i] <= 'F' )
             ||  ( HexString[i] >= 'a' && HexString[i] <= 'f' ) )
@@ -93,8 +101,8 @@ bool
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //  ReadNumber
 //
-//  Reads a string as a decimal number and places it in *pNumber. Returns false if the string is not entirely a number,
-//  or if the number is negative or does not fit in 32 bits.
+//  Reads a string as a decimal number and places it in *pNumber. Leading whitespace is skipped. Returns false if the
+//  rest of the string is not entirely a number, or if the number is negative or does not fit in 32 bits.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 static
 bool

@@ -25,6 +25,7 @@
 #ifdef _MSC_VER
     #define StringCaseInsensitiveCmp    stricmp
 #else
+    #include <strings.h>
     #define StringCaseInsensitiveCmp    strcasecmp
 #endif
 
@@ -37,7 +38,7 @@
 //
 //  Reads a string as hex and places it in Data. *pDataSize on entry specifies maximum number of bytes that can be
 //  read, and on return is set to how many were read. This will be zero if it failed to read any.
-//  This function ignores any character that isn't a hex character.
+//  This function ignores 0x prefixes and any character that isn't a hex character.
 //  Returns false if there are more hex digits than fit in Data, or an odd number of them. Otherwise returns true.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 static
@@ -57,6 +58,14 @@ bool
 
     for( i=0; i<strlen(HexString); i++ )
     {
+        if(     0 == holdingBufferIndex
+            &&  '0' == HexString[i]
+            &&  ( 'x' == HexString[i+1] || 'X' == HexString[i+1] ) )
+        {
+            // This 0 starts a 0x prefix rather than a byte, so skip it. The x is skipped as it isn't a hex character.
+            continue;
+        }
+
         if(     ( HexString[i] >= '0' && HexString[i] <= '9' )
             ||  ( HexString[i] >= 'A' && HexString[i] <= 'F' )
             ||  ( HexString[i] >= 'a' && HexString[i] <= 'f' ) )
@@ -127,6 +136,12 @@ int
         if( 0 == StringCaseInsensitiveCmp( ArgV[i], "-d" ) )
         {
             decryptMode = true;
+        }
+        else if( '-' == ArgV[i][0] )
+        {
+            // Any other option is a mistake. Without this check it would be read as hex.
+            printf( "Invalid syntax\n" );
+            exit( 1 );
         }
         else
         {

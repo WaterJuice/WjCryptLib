@@ -8,23 +8,40 @@
 - Bugfix: `AesInitialise` read 16 bytes of the key before checking `KeySize`, so an
   invalid size with a shorter key read past the end of it. An invalid size now returns -1
   without reading the key or changing the context. Code that ignores the -1 and encrypts
-  anyway used to run with a half-built key. It will now use the context's previous key, or
+  anyway used to run with a half-built key, and read past the end of the context if the
+  size was given in bits (128, 192 or 256). It will now use the context's previous key, or
   may crash if there isn't one.
 - Bugfix: `AesCtrXor` relied on signed integer overflow, which is undefined behaviour, for
   requests over 2 GiB.
+- Bugfix: `Md5Update`, `Sha1Update`, `AesCtrOutput` and `AesOfbOutput` passed their buffer
+  to `memcpy` or `memset` even when the size was 0, which is undefined behaviour if the
+  buffer is NULL. They now return straight away when the size is 0.
 - Documented that RC4 only uses the first 256 bytes of a key. Longer keys are still
   accepted and produce the same stream as before.
 - `AesBlock`, `AesCtrOutput`, `AesOfbOutput` and `Rc4Output` now exit with an error when
   given invalid arguments. Previously they ran with different values to the ones supplied.
   This covers hex that is too long or has an odd number of digits, a missing block, an
   empty RC4 key, and byte counts that are negative, too large or not a number.
+- Bugfix: `AesBlock`, `AesCtrOutput` and `AesOfbOutput` read the 0 of a 0x prefix as a hex
+  digit, so hex written as `0x2b,0x7e,...`, the format `Md5String` prints, gave a
+  different key. 0x prefixes are now skipped.
+- `AesBlock` now compiles with `-std=c99` and `-std=c11` on Linux, where `strcasecmp`
+  needs `<strings.h>`.
+- The build now requires CMake 3.17 or later, which the Makefile already needed, and no
+  longer requires a C++ compiler. `.gitignore` now ignores the `build` folder on
+  case-sensitive file systems.
 - Bugfix: the WjCryptLibTest AES-CBC large vector test checked the original data instead
   of the decrypted data, so it could not detect a broken decrypt.
 - The WjCryptLibTest large vector tests now free their buffers, and report a failure
   instead of crashing if memory runs out.
-- Added test coverage for invalid AES key sizes and for RC4 keys longer than 256 bytes.
-- Corrected comments that referred to the wrong function, file, algorithm or test vector
-  hash.
+- Added test coverage for invalid AES key sizes, including in the CBC, CTR and OFB
+  functions that take a key, for RC4 keys longer than 256 bytes, for empty data given as
+  NULL, and a 127-byte hash test vector. `WjCryptLibTest --large` also hashes 4 GiB in one
+  call, which needs 4 GiB of memory.
+- Corrected comments that referred to the wrong function, file, algorithm, size or test
+  vector hash. The AES header no longer says that `AesEncryptInPlace` and
+  `AesDecryptInPlace` are faster: they call `AesEncrypt` and `AesDecrypt`. The AES-CTR
+  header now says that `AesCtrXorWithKey` can work in place.
 
 ## Version 3.0.0 — May 2026
 
